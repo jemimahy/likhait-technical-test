@@ -12,6 +12,27 @@ interface UseExpenseFormProps {
 }
 
 export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const getDateValidationError = (value: string): string | undefined => {
+    if (!value) {
+      return "Date is required";
+    }
+
+    const selectedDate = new Date(`${value}T00:00:00`);
+
+    if (Number.isNaN(selectedDate.getTime())) {
+      return "Please enter a valid date";
+    }
+
+    if (selectedDate > today) {
+      return "You can't add expenses for future dates. Please choose today or an earlier date.";
+    }
+
+    return undefined;
+  };
+
   const [formData, setFormData] = useState<ExpenseFormData>({
     amount: initialData?.amount || "",
     description: initialData?.description || "",
@@ -24,6 +45,12 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
 
   const handleChange = (field: keyof ExpenseFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+
+    if (field === "date") {
+      setErrors((prev) => ({ ...prev, date: getDateValidationError(value) }));
+      return;
+    }
+
     // Clear error for this field when user starts typing
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
@@ -45,8 +72,9 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
       newErrors.category = "Category is required";
     }
 
-    if (!formData.date) {
-      newErrors.date = "Date is required";
+    const dateError = getDateValidationError(formData.date);
+    if (dateError) {
+      newErrors.date = dateError;
     }
 
     setErrors(newErrors);
