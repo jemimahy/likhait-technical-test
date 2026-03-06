@@ -9,6 +9,7 @@ import { getCategoryEmoji } from "../constants/categoryEmojis";
 import { COLORS } from "../constants/colors";
 import { Button, Modal, Pagination } from "../vibes";
 import { ExpenseForm } from "./ExpenseForm.tsx";
+import { ConfirmDeleteModal } from "./ConfirmDeleteModal";
 import { deleteExpense, updateExpense } from "../services/api";
 
 interface CalendarExpenseTableProps {
@@ -204,46 +205,24 @@ export function CalendarExpenseTable({
         )}
       </Modal>
 
-      <Modal
+      <ConfirmDeleteModal
         isOpen={isDeleteModalOpen}
+        title="Delete Expense"
+        message="Are you sure you want to delete this expense?"
+        details={
+          deletingExpense ? (
+            <>
+              <strong>{deletingExpense.description}</strong> -{" "}
+              {formatCurrency(deletingExpense.amount)}
+            </>
+          ) : undefined
+        }
         onClose={() => {
           setIsDeleteModalOpen(false);
           setDeletingExpense(null);
         }}
-        title="Delete Expense"
-      >
-        <div style={{ padding: "1rem 0" }}>
-          <p style={{ marginBottom: "1.5rem", color: COLORS.text.primary }}>
-            Are you sure you want to delete this expense?
-          </p>
-          {deletingExpense && (
-            <p style={{ marginBottom: "1.5rem", color: COLORS.text.secondary }}>
-              <strong>{deletingExpense.description}</strong> -{" "}
-              {formatCurrency(deletingExpense.amount)}
-            </p>
-          )}
-          <div
-            style={{
-              display: "flex",
-              gap: "0.5rem",
-              justifyContent: "flex-end",
-            }}
-          >
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setIsDeleteModalOpen(false);
-                setDeletingExpense(null);
-              }}
-            >
-              Cancel
-            </Button>
-            <Button variant="danger" onClick={confirmDelete}>
-              Delete
-            </Button>
-          </div>
-        </div>
-      </Modal>
+        onConfirm={confirmDelete}
+      />
     </>
   );
 }
