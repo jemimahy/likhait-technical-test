@@ -12,6 +12,8 @@ development:
 
 test:
   <<: *default
+  username: root                
+  password: rootpassword        
   database: expense_system_test
 
 production:
